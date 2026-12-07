@@ -143,6 +143,11 @@ img{display:block;max-width:100%}
 
 .card .ph{transition:transform .6s var(--ease)}
 .card:hover .ph .ph-fill{scale:1.05}
+.ph img.ph-fill{inset:auto;top:-10%;left:0;width:100%;height:120%;object-fit:cover;display:block;background:none}
+.ph.has-img .ph-label{display:none}
+.marquee .mq-img{height:clamp(280px,34vw,460px);width:auto;flex:none;display:block}
+.gallery-m{display:flex;gap:clamp(12px,1.6vw,24px);align-items:flex-start}
+.gallery-m .gcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(12px,1.6vw,24px)}
 .card-meta{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:12px}
 .card-meta h3{font-size:18px;font-weight:600;line-height:1.25;letter-spacing:-.018em}
 .card-meta .year{color:var(--muted);font-size:14px}
@@ -639,8 +644,20 @@ function secHead(title, sub, link){
 function addArrows(){ document.querySelectorAll(".more, .btn.arrow").forEach(a => { if (!a.querySelector(".arr")) a.insertAdjacentHTML("beforeend", ARROW); }); }
 const catLabel = id => (SITE.categories.find(c => c.id === id) || {}).label || "";
 const tint = i => ["", " t2", " t3", " t4"][i % 4];
-const ph = (label, ratio, i = 0, extra = "") =>
-  `<div class="ph${tint(i)} ${extra}" ${ratio ? `style="aspect-ratio:${ratio}"` : ""} data-parallax>
+/* Content managed from the dashboard (Pages CMS) lives in projects.json, archive.json and home.json.
+   Photos live in the photos folder. Paths from the dashboard start with "/", which is removed here so
+   they work wherever the site is hosted. */
+const asset = p => (p ? String(p).replace(/^\/+/, "") : "");
+const CONTENT = { home: {} };
+const media = (src, label, ratio, i = 0, extra = "", seq) => !src ? ph(label, ratio, i, extra, seq) :
+  `<div class="ph has-img${tint(i)} ${extra}" ${ratio ? `style="aspect-ratio:${ratio}"` : ""} data-parallax ${seq != null ? `data-seq="${seq}"` : ""}>
+     <img class="ph-fill" src="${asset(src)}" alt="${label || ""}" loading="lazy"></div>`;
+const ratioCache = {};
+const ratioOf = src => ratioCache[src] || (ratioCache[src] = new Promise(res => {
+  const im = new Image(); im.onload = () => res(im.naturalWidth / im.naturalHeight || 1.5); im.onerror = () => res(1.5); im.src = asset(src);
+}));
+const ph = (label, ratio, i = 0, extra = "", seq) =>
+  `<div class="ph${tint(i)} ${extra}" ${ratio ? `style="aspect-ratio:${ratio}"` : ""} data-parallax ${seq != null ? `data-seq="${seq}"` : ""}>
      <div class="ph-fill"></div><span class="ph-label">${label}</span></div>`;
 const optional = (show, html) => {
   if (show) return html;
@@ -653,7 +670,7 @@ const projectsIn = cat => SITE.projects.filter(p => SITE.categories.find(c => c.
 
 function card(p, i){
   return `<a class="card reveal" data-cursor="view" data-cat="${p.cat}" href="${p.href || "#/work/" + p.slug}">
-    ${ph(p.place, p.ratio, i)}
+    ${media(p.cover, p.cover ? p.title : p.place, p.ratio, i)}
     <div class="card-meta"><h3>${p.title}</h3><span class="year">${p.year}</span></div>
     <p class="cat">${p.catText || catLabel(p.cat)}</p>
   </a>`;
@@ -675,7 +692,7 @@ function servicesSection(){
               <p>${s.text}</p>
             </div>
             <ul class="svc-points">${s.includes.map(x => `<li>${x}</li>`).join("")}</ul>
-            ${ph(s.image, null, i + 1)}
+            ${media((CONTENT.home.servicePhotos || [])[i], s.image, null, i + 1)}
           </article>`).join("")}
       </div>
     </div>
@@ -690,12 +707,28 @@ function aboutBlock(onAboutPage){
       <ul class="timeline">${A.timeline.map(t => `<li><b>${t.what}</b><span>${t.when}</span></li>`).join("")}</ul>`;
   const left = `<h2 class="t-h1 about-title">${onAboutPage ? SITE.owner : A.heading}</h2>
       <p class="muted" style="margin-top:10px">${SITE.ownerRole}, ${SITE.studioName}</p>`;
-  if (A.photo){
+  if (A.photo || CONTENT.home.portrait){
     return `<div class="about-me">
-      <div class="reveal">${ph("Portrait of you", "4/5", 3)}</div>
+      <div class="reveal">${media(CONTENT.home.portrait, "Portrait of you", "4/5", 3)}</div>
       <div class="reveal">${left}<div style="margin-top:28px">${right}</div></div></div>`;
   }
   return `<div class="about-split"><div class="reveal">${left}</div><div class="reveal">${right}</div></div>`;
+}
+
+/* Project gallery: your photos in the order you set in the dashboard, two columns, true shapes */
+async function setupGallery(){
+  const el = $("#galleryM"); if (!el) return;
+  const r = parseRoute(), p = projectsIn().find(x => x.slug === r.arg); if (!p) return;
+  const ratios = await Promise.all(p.gallery.map(ratioOf));
+  if (!document.body.contains(el)) return;
+  const n = innerWidth >= 760 ? 2 : 1, cols = Array.from({ length: n }, () => ({ h: 0, html: [] }));
+  p.gallery.forEach((src, k) => {
+    const c = cols.reduce((a, b) => (b.h < a.h ? b : a));
+    c.html.push(media(src, `${p.title} ${k + 1}`, ratios[k], k, "lb-item tile-in", k + 1));
+    c.h += 1 / ratios[k];
+  });
+  el.innerHTML = cols.map(c => `<div class="gcol">${c.html.join("")}</div>`).join("");
+  parallax();
 }
 
 /* Archive: three-column masonry that loads more photos as you scroll */
@@ -707,33 +740,38 @@ function setupArchive(){
     const inner = it.src
       ? `<img src="${it.src}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
       : `<div class="ph-fill"></div><span class="ph-label">${it.label || ""}</span>`;
-    return `<div class="ph${tint(i)} lb-item tile-in" style="aspect-ratio:${it.ratio}">${inner}</div>`;
+    return `<div class="ph${tint(i)} lb-item tile-in" data-seq="${i}" style="aspect-ratio:${it.ratio}">${inner}</div>`;
   };
   const reset = () => {
     st.list = A.items.filter(it => st.filter === "all" || it.cat === st.filter);
     const n = colCount();
     grid.innerHTML = Array.from({ length: n }, () => `<div class="mcol"></div>`).join("");
     st.cols = [...grid.children].map(el => ({ el, h: 0 }));
-    st.shown = 0; $("#archiveEnd").hidden = true;
+    st.shown = 0; st.run = (st.run || 0) + 1; st.loading = false; $("#archiveEnd").hidden = true;
     more();
   };
-  const more = () => {
-    const next = st.list.slice(st.shown, st.shown + A.batch);
+  const more = async () => {
+    st.loading = true;
+    const run = st.run, start = st.shown, next = st.list.slice(start, start + A.batch);
+    st.shown += next.length;
+    await Promise.all(next.map(async it => { if (!it.ratio) it.ratio = it.src ? await ratioOf(it.src) : 1.5; }));
+    if (run !== st.run) return;                       // filter changed while loading
     next.forEach((it, k) => {
       const c = st.cols.reduce((a, b) => (b.h < a.h ? b : a));
-      c.el.insertAdjacentHTML("beforeend", tile(it, st.shown + k));
+      c.el.insertAdjacentHTML("beforeend", tile(it, start + k));
       c.h += 1 / it.ratio;
     });
-    st.shown += next.length;
     if (st.shown >= st.list.length) $("#archiveEnd").hidden = false;
+    st.loading = false;
+    archiveCheck();
   };
   document.querySelectorAll(".chip[data-af]").forEach(ch => ch.addEventListener("click", () => {
     document.querySelectorAll(".chip[data-af]").forEach(c => c.classList.remove("active"));
     ch.classList.add("active"); st.filter = ch.dataset.af; reset(); archiveCheck();
   }));
-  grid._rebuild = () => { const keep = st.shown; reset(); while (st.shown < keep && st.shown < st.list.length) more(); };
+  grid._rebuild = () => { reset(); };
   grid._cols = colCount();
-  grid._more = () => { if (st.shown < st.list.length){ more(); return true; } return false; };
+  grid._more = () => { if (st.loading) return false; if (st.shown < st.list.length){ more(); return true; } return false; };
   reset();
   archiveCheck();
 }
@@ -781,7 +819,8 @@ function ctaSection(){
 const pages = {
   home(){
     const H = SITE.hero;
-    const strip = H.images.map((img, i) =>
+    const heroPhotos = (CONTENT.home.heroPhotos || []).filter(Boolean);
+    const strip = heroPhotos.length ? heroPhotos.map(src => `<img class="mq-img" src="${asset(src)}" alt="">`).join("") : H.images.map((img, i) =>
       `<div class="ph${tint(i)}" style="aspect-ratio:${img.ratio}"><div class="ph-fill"></div><span class="ph-label">${img.label}</span></div>`).join("");
     const featured = projectsIn().filter(p => p.featured);
     const colA = featured.filter((_, i) => i % 2 === 0), colB = featured.filter((_, i) => i % 2 === 1);
@@ -810,7 +849,7 @@ const pages = {
         <p class="studio2-more">${S.more}</p>
         <a class="btn arrow" href="#/contact">${S.button}</a>
       </div>
-      <div class="studio2-img reveal">${ph(S.image, "16/9", 2)}</div>
+      <div class="studio2-img reveal">${media(CONTENT.home.studioPhoto, S.image, "16/9", 2)}</div>
       <div class="studio2-stats reveal">${S.stats.map(s => `<div class="stat"><div class="num">${s.num}</div><p>${s.text}</p></div>`).join("")}</div>
     </div></section>`)}
 
@@ -822,7 +861,7 @@ const pages = {
     </section>
 
     ${optional(SITE.statement.show, `<section class="statement">
-      ${ph(SITE.statement.image, null, 2)}
+      ${media(CONTENT.home.statementPhoto, SITE.statement.image, null, 2)}
       <div class="container" style="width:100%"><blockquote class="t-h2 reveal">${SITE.statement.text}</blockquote></div>
     </section>`)}
 
@@ -878,23 +917,23 @@ const pages = {
     const top = wide
       ? `<div class="proj-top wide">
           <div class="proj-info-wide rise"><div>${titleBlock}</div>${fields}</div>
-          <div class="rise" style="animation-delay:.1s">${ph("Cover image", p.ratio, i, "lb-item")}</div>
+          <div class="rise" style="animation-delay:.1s">${media(p.cover, "Cover image", p.ratio, i, "lb-item", 0)}</div>
         </div>`
       : `<div class="proj-top">
-          <div class="rise">${ph("Cover image", p.ratio, i, "lb-item")}</div>
+          <div class="rise">${media(p.cover, "Cover image", p.ratio, i, "lb-item", 0)}</div>
           <div class="rise" style="animation-delay:.1s;position:sticky;top:100px">${titleBlock}${fields}</div>
         </div>`;
     return `<section class="container">
       ${top}
       <div class="proj-story reveal">
         <h2 class="t-h2">${p.intro}</h2>
-        <p>${p.story || "Add a few lines about the shoot: when you went, what you were looking for, and what makes this place worth seeing."}</p>
+        ${p.story ? `<p>${p.story}</p>` : ""}
       </div>
       <div class="gallery">
-        ${ph("Image 1", "3/2", 1, "full reveal lb-item")}
-        ${ph("Image 2", "4/5", 2, "reveal lb-item")}${ph("Image 3", "4/5", 3, "reveal lb-item")}
-        ${ph("Image 4", "16/9", 0, "full reveal lb-item")}
-        ${ph("Image 5", "3/2", 1, "reveal lb-item")}${ph("Image 6", "3/2", 2, "reveal lb-item")}
+        ${(p.gallery && p.gallery.length) ? `</div><div class="gallery-m" id="galleryM">` : `${ph("Image 1", "3/2", 1, "full reveal lb-item", 1)}
+        ${ph("Image 2", "4/5", 2, "reveal lb-item", 2)}${ph("Image 3", "4/5", 3, "reveal lb-item", 3)}
+        ${ph("Image 4", "16/9", 0, "full reveal lb-item", 4)}
+        ${ph("Image 5", "3/2", 1, "reveal lb-item", 5)}${ph("Image 6", "3/2", 2, "reveal lb-item", 6)}`}
       </div>
       <div class="section" style="padding-bottom:clamp(60px,8vw,120px)">
         ${secHead("More projects", "", { href: "#/work", label: "View all projects" })}
@@ -1059,6 +1098,7 @@ function wirePage(){
   buildMasonry($("#homeMasonry"), withArchive(projectsIn().filter(p => p.featured)));
   buildMasonry($("#workMasonry"), withArchive(projectsIn()));
   setupArchive();
+  setupGallery();
   clearInterval(reviewTimer);
   io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
@@ -1175,7 +1215,8 @@ function lbShow(n){
   $("#lbCount").textContent = `${LB.i + 1} / ${items.length}`;
 }
 function lbOpen(el){
-  LB.items = [...document.querySelectorAll("#view .lb-item")];
+  LB.items = [...document.querySelectorAll("#view .lb-item")]
+    .map((n, i) => ({ n, k: n.dataset.seq != null ? +n.dataset.seq : 1000 + i })).sort((a, b) => a.k - b.k).map(o => o.n);
   $("#lbTitle").textContent = document.querySelector("#view h1")?.textContent || "";
   $("#lightbox").classList.add("open");
   document.body.style.overflow = "hidden";
@@ -1286,8 +1327,27 @@ $("#toTop").addEventListener("click", glideToTop);
 addEventListener("scroll", updateToTop, { passive: true });
 addEventListener("hashchange", () => setTimeout(updateToTop, 1700));
 
+/* Load dashboard content (projects.json, archive.json, home.json). If they can't be read,
+   for example when the file is opened straight from the computer, the built-in content is used. */
+async function loadContent(){
+  const get = f => fetch(f, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const [projects, archive, home] = await Promise.all([get("projects.json"), get("archive.json"), get("home.json")]);
+  if (Array.isArray(projects) && projects.length){
+    SITE.projects = projects.filter(p => p && p.title && p.slug).map(p => ({
+      slug: String(p.slug).trim(), title: p.title, place: p.place || "", cat: p.category || "arch",
+      year: p.year || "", client: p.client || "", featured: p.featured !== false,
+      ratio: p.coverShape === "portrait" ? 4/5 : 3/2, cover: asset(p.cover),
+      intro: p.heading || "", story: p.story || "", gallery: (p.gallery || []).filter(Boolean).map(asset)
+    }));
+  }
+  if (Array.isArray(archive) && archive.some(a => a && a.image)){
+    SITE.archive.items = archive.filter(a => a && a.image).map(a => ({ src: asset(a.image), cat: a.category || "landscape" }));
+  }
+  if (home && typeof home === "object") CONTENT.home = home;
+}
+
 renderChrome();
-navigate();
+loadContent().then(navigate);
 addArrows();
 </script>
 </body>

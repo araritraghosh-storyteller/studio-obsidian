@@ -1,0 +1,116 @@
+# Studio Obsidian dashboard (Pages CMS)
+media:
+  input: photos
+  output: /photos
+
+content:
+  - name: projects
+    label: Projects
+    description: Every project on the site. Drag projects to change their order on the Work page.
+    type: file
+    path: projects.json
+    list: true
+    fields:
+      - name: title
+        label: Project title
+        type: string
+        required: true
+      - name: slug
+        label: Web address
+        description: Short, lowercase, words joined with hyphens. Example hampi or hawa-mahal. Don't change it after publishing.
+        type: string
+        required: true
+        pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+      - name: category
+        label: Category
+        type: select
+        default: arch
+        options:
+          values:
+            - { value: arch, label: Architecture and Heritage }
+            - { value: dest, label: Destinations }
+            - { value: stay, label: Stays and Spaces }
+      - name: place
+        label: Place
+        type: string
+      - name: year
+        label: Year
+        type: string
+      - name: client
+        label: Client
+        type: string
+        default: Personal project
+      - name: featured
+        label: Show on the home page
+        type: boolean
+        default: true
+      - name: cover
+        label: Cover photo
+        type: image
+      - name: coverShape
+        label: Cover shape
+        description: Match the shape of your cover photo.
+        type: select
+        default: landscape
+        options:
+          values:
+            - { value: landscape, label: Landscape }
+            - { value: portrait, label: Portrait }
+      - name: heading
+        label: Big heading on the project page
+        type: text
+      - name: story
+        label: Short story under the heading (optional)
+        type: text
+      - name: gallery
+        label: Project photos
+        description: Add photos and drag them into the order you want.
+        type: image
+        list: true
+
+  - name: archive
+    label: Archive
+    description: Photos on the Archive page. Drag to reorder.
+    type: file
+    path: archive.json
+    list: true
+    fields:
+      - name: image
+        label: Photo
+        type: image
+        required: true
+      - name: category
+        label: Filter
+        type: select
+        default: landscape
+        options:
+          values:
+            - { value: landscape, label: Landscape }
+            - { value: concerts, label: Concerts }
+            - { value: wildlife, label: Wildlife }
+            - { value: street, label: Street }
+            - { value: travel, label: Travel }
+
+  - name: home
+    label: Home page photos
+    type: file
+    path: home.json
+    fields:
+      - name: heroPhotos
+        label: Hero photos (auto-scrolling row)
+        description: Drag to reorder.
+        type: image
+        list: true
+      - name: studioPhoto
+        label: About the studio photo
+        type: image
+      - name: statementPhoto
+        label: Big photo behind the quote
+        type: image
+      - name: servicePhotos
+        label: Service photos, in order (Architecture, Destination, Stays)
+        type: image
+        list: true
+      - name: portrait
+        label: Your portrait (shows on About me when added)
+        type: image
