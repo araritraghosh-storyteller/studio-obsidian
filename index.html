@@ -82,6 +82,8 @@ img{display:block;max-width:100%}
 .site-header .bar{display:flex;align-items:center;gap:24px;height:60px}
 .wordmark{font-size:21px;font-weight:600;letter-spacing:.02em}
 .nowrap{white-space:nowrap}
+/* on phones the hero line flows as one paragraph */
+@media (max-width:620px){.br-wide{display:none}}
 .brand{display:inline-flex;align-items:center;gap:10px}
 .logo-mark{display:block;flex:none;overflow:visible}
 .site-nav{margin-left:auto;display:flex;gap:28px;font-size:14px}
@@ -411,6 +413,13 @@ img{display:block;max-width:100%}
 .to-top.on-dark{background:#f5f5f7;color:#111}
 .menu-open .to-top{opacity:0;pointer-events:none}
 
+/* Photo protection: no right-click, drag or long-press save on photos */
+.ph img,.mq-img,.lb-stage img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+.copy-toast{position:fixed;left:50%;bottom:32px;z-index:96;transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  background:#111;color:#f5f5f7;font-size:14px;padding:12px 18px;transition:opacity .3s var(--ease),transform .3s var(--ease);white-space:nowrap}
+.copy-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:480px){.copy-toast{white-space:normal;width:calc(100% - 32px);text-align:center}}
+
 /* Prototype helper (not part of the live site) */
 .proto-toggle{position:fixed;left:16px;bottom:16px;z-index:90;font-size:13px;padding:10px 14px;border-radius:0;
   background:rgba(29,29,31,.88);color:#fff;backdrop-filter:blur(10px)}
@@ -454,6 +463,7 @@ img{display:block;max-width:100%}
   <p class="lb-count" id="lbCount"></p>
 </div>
 <button class="to-top" id="toTop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<div class="copy-toast" id="copyToast" role="status" aria-live="polite">© Studio Obsidian. All photographs are protected by copyright.</div>
 <div class="cursor-wrap" id="cursor"><div class="cursor"><span>View</span></div></div>
 
 <script>
@@ -484,7 +494,7 @@ const SITE = {
   ],
 
   hero: {
-    heading: "Photographer. Places and spaces.<br><span class=\"nowrap\">Based in Bangalore.</span>",
+    heading: "Photographer. Places and spaces. <br class=\"br-wide\"><span class=\"nowrap\">Based in Bangalore.</span>",
     text: "Architecture, heritage and destination photography across India.",
     // Auto-scrolling hero photos. ratio = width/height of each photo.
     images: [
@@ -1345,6 +1355,15 @@ async function loadContent(){
   }
   if (home && typeof home === "object") CONTENT.home = home;
 }
+
+/* Photo protection: right-click (or long-press) on a photo shows a copyright note instead of the save menu */
+(function(){
+  const isPhoto = t => t && t.closest && t.closest(".ph, .mq-img, .lb-stage, .marquee");
+  let timer;
+  const note = () => { const t = $("#copyToast"); t.classList.add("show"); clearTimeout(timer); timer = setTimeout(() => t.classList.remove("show"), 2600); };
+  document.addEventListener("contextmenu", e => { if (isPhoto(e.target)) { e.preventDefault(); note(); } });
+  document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
+})();
 
 renderChrome();
 loadContent().then(navigate);
