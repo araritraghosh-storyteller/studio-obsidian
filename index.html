@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Studio Obsidian | Architecture, heritage and destination photography</title>
-<meta name="description" content="Studio Obsidian is a Bangalore photography studio for buildings, heritage sites and destinations across India.">
+<title>Studio Obsidian | Destination, heritage and architecture photography</title>
+<meta name="description" content="Studio Obsidian is a Bangalore photography studio for destinations, heritage sites and architecture across India.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -65,7 +65,7 @@ img{display:block;max-width:100%}
 
 /* Placeholder image */
 .ph{position:relative;overflow:hidden;background:var(--ph-a);border-radius:var(--radius)}
-.ph .ph-fill{position:absolute;inset:-10% 0;background:linear-gradient(135deg,var(--ph-a),var(--ph-b));
+.ph .ph-fill{position:absolute;inset:0;background:linear-gradient(135deg,var(--ph-a),var(--ph-b));
   transition:scale .9s var(--ease);will-change:transform}
 .ph .ph-label{position:absolute;left:16px;bottom:14px;font-size:13px;color:#8e8e93;letter-spacing:-.01em;z-index:1}
 .ph.t2 .ph-fill{background:linear-gradient(160deg,#ececf0,#d9d9de)}
@@ -145,10 +145,15 @@ img{display:block;max-width:100%}
 
 .card .ph{transition:transform .6s var(--ease)}
 .card:hover .ph .ph-fill{scale:1.05}
-.ph img.ph-fill{inset:auto;top:-10%;left:0;width:100%;height:120%;object-fit:cover;display:block;background:none}
+.ph img.ph-fill{inset:0;width:100%;height:100%;object-fit:cover;display:block;background:none}
+/* Parallax only where a photo is used as a background band (statement, services). Everywhere else photos show in full. */
+.ph[data-parallax] .ph-fill{inset:-10% 0}
+.ph[data-parallax] img.ph-fill{inset:auto;top:-10%;left:0;height:120%}
 .ph.has-img .ph-label{display:none}
 .marquee .mq-img{height:clamp(280px,34vw,460px);width:auto;flex:none;display:block}
-.gallery-m{display:flex;gap:clamp(12px,1.6vw,24px);align-items:flex-start}
+.gallery-m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);align-items:start}
+.gallery-m .g-full{grid-column:1/-1}
+@media (max-width:759px){.gallery-m{grid-template-columns:1fr}}
 .gallery-m .gcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(12px,1.6vw,24px)}
 .card-meta{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:12px}
 .card-meta h3{font-size:18px;font-weight:600;line-height:1.25;letter-spacing:-.018em}
@@ -308,11 +313,6 @@ img{display:block;max-width:100%}
 .proj-story p{margin-top:20px;color:var(--muted);font-size:clamp(19px,1.6vw,22px);line-height:1.45;max-width:60ch}
 .more-projects{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:860px){.proj-top{grid-template-columns:1fr}}
-/* Landscape cover: image full width, title and details in a row below */
-.proj-top.wide{grid-template-columns:1fr;gap:clamp(28px,4vw,56px)}
-.proj-info-wide{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px);align-items:start}
-.proj-info-wide .proj-fields{margin-top:6px}
-@media (max-width:860px){.proj-info-wide{grid-template-columns:1fr}}
 .gallery .ph,.proj-top .ph{cursor:zoom-in}
 
 /* Lightbox: white surround, image centred like a framed print */
@@ -495,7 +495,7 @@ const SITE = {
 
   hero: {
     heading: "Photographer. Places and spaces. <br class=\"br-wide\"><span class=\"nowrap\">Based in Bangalore.</span>",
-    text: "Architecture, heritage and destination photography across India.",
+    text: "Destination, heritage and architecture photography across India.",
     // Auto-scrolling hero photos. ratio = width/height of each photo.
     images: [
       { label: "Hampi, golden hour", ratio: 4/5 },
@@ -511,8 +511,8 @@ const SITE = {
     show: true,
     eyebrow: "About the studio",
     label: "About<br>Studio Obsidian",
-    text: "A photography studio for buildings, heritage and the places worth travelling to.",
-    more: "Run by Aritra Ghosh, a Bangalore photographer who has spent eight years documenting India's architecture and landscapes. Every frame is composed with patience and finished by hand.",
+    text: "A photography studio for the places worth travelling to, and the heritage that makes them.",
+    more: "Run by Aritra Ghosh, a Bangalore photographer who has spent eight years photographing India's landscapes and heritage. Every frame is composed with patience and finished by hand.",
     button: "Get in touch",
     image: "Signature shot or behind the scenes",
     stats: [
@@ -522,37 +522,36 @@ const SITE = {
   },
 
   categories: [
-    { id: "arch", label: "Architecture and Heritage", show: true },
     { id: "dest", label: "Destinations", show: true },
+    { id: "arch", label: "Architecture and Heritage", show: true },
     { id: "stay", label: "Stays and Spaces", show: false }  // turn on after your first property shoots
   ],
 
   // Projects. ratio = shape of the cover: 3/2 (landscape) or 4/5 (portrait). Mixing both builds the masonry grid.
   // featured: true shows the project on the home page.
   projects: [
-    { slug: "hampi", title: "Hampi - Stone and Light", place: "Hampi, Karnataka", cat: "arch", year: "2025", ratio: 3/2, featured: true,
-      intro: "The ruins of the Vijayanagara capital, photographed across a day of changing light." },
-    { slug: "hawa-mahal", title: "Hawa Mahal", place: "Jaipur, Rajasthan", cat: "arch", year: "2024", ratio: 4/5, featured: true,
-      intro: "Pink sandstone, 953 windows and the geometry of a palace built for the breeze." },
+    { slug: "hampi", title: "Hampi", place: "Hampi, Karnataka", cat: "arch", year: "2017", ratio: 3/2, featured: true,
+      cover: "photos/hampi/hampi-cover-gateway.jpg",
+      intro: "The ruins of Vijayanagara, read in stone and black and white.",
+      story: "For two centuries Hampi was the capital of the Vijayanagara Empire, one of the largest cities in the medieval world. Today its temples, markets and royal enclosures lie scattered across a landscape of granite boulders on the banks of the Tungabhadra. These photographs follow the city from the hills above it to the carved stone at its centre.",
+      gallery: ["photos/hampi/hampi-01-bazaar-panorama.jpg", "photos/hampi/hampi-02-bazaar-ruins.jpg", "photos/hampi/hampi-cover-gateway.jpg", "photos/hampi/hampi-04-stone-chariot.jpg", "photos/hampi/hampi-05-boulders-mandapa.jpg", "photos/hampi/hampi-06-watchtower.jpg", "photos/hampi/hampi-07-vittala-mandapa.jpg", "photos/hampi/hampi-08-hill-temple.jpg", "photos/hampi/hampi-09-goats-on-rocks.jpg", "photos/hampi/hampi-10-arches.jpg", "photos/hampi/hampi-11-stairs.jpg", "photos/hampi/hampi-12-pillars.jpg", "photos/hampi/hampi-13-plinth.jpg"] },
+    { slug: "mountain-roads", title: "Mountain Roads", place: "[Location]", cat: "dest", year: "2025", ratio: 4/5, featured: true,
+      intro: "Riders, bends and wide valleys on the road through the hills." },
+    { slug: "heritage-of-the-north", title: "Heritage of the North", place: "Delhi", cat: "arch", year: "2024", ratio: 4/5, featured: true,
+      intro: "Qutub Minar and Jama Masjid. Red sandstone, marble domes and centuries of carved detail." },
     { slug: "tea-country", title: "Tea Country", place: "[Location]", cat: "dest", year: "2025", ratio: 3/2, featured: true,
       intro: "Rows of tea, mist and the people who work the slopes." },
-    { slug: "qutub-minar", title: "Qutub Minar Complex", place: "Delhi", cat: "arch", year: "2024", ratio: 4/5, featured: true,
-      intro: "Carved stone, early light and the scale of the oldest minaret in Delhi." },
-    { slug: "mountain-roads", title: "Mountain Roads", place: "[Location]", cat: "dest", year: "2025", ratio: 3/2, featured: true,
-      intro: "Riders, bends and wide valleys on the road through the hills." },
-    { slug: "jama-masjid", title: "Jama Masjid", place: "Delhi", cat: "arch", year: "2024", ratio: 3/2, featured: true,
-      intro: "Domes, arches and the courtyard of Old Delhi's great mosque." },
-    { slug: "on-the-water", title: "On the Water", place: "[Location]", cat: "dest", year: "2025", ratio: 4/5, featured: false,
+    { slug: "on-the-water", title: "On the Water", place: "[Location]", cat: "dest", year: "2025", ratio: 3/2, featured: true,
       intro: "Boats, reflections and quiet mornings on the water." }
   ],
 
   // Archive: one tile in Selected works that opens a page of everything else you shoot
   archive: {
     show: true,
-    cardTitle: "Archive",
+    cardTitle: "Miscellaneous",
     cardText: "Everything else I photograph",
     cardRatio: 3/2,
-    heading: "Archive",
+    heading: "Miscellaneous",
     text: "Landscapes, concerts, wildlife and everything in between. A growing collection of photographs from outside my main projects.",
     filters: [
       { id: "landscape", label: "Landscape" },
@@ -566,7 +565,7 @@ const SITE = {
     items: Array.from({ length: 54 }, (_, i) => ({
       cat: ["landscape", "concerts", "wildlife", "street", "travel"][i % 5],
       ratio: [3/2, 4/5, 1, 2/3, 4/3, 3/2][(i * 7) % 6],
-      label: `Archive photo ${i + 1}`
+      label: `Photo ${i + 1}`
     }))
   },
 
@@ -592,12 +591,12 @@ const SITE = {
     heading: "Services",
     text: "Clear, considered photographs of buildings and places, made to be used.",
     items: [
-      { show: true, title: "Architecture and Heritage", image: "Building or monument",
-        text: "Buildings, monuments and public spaces photographed with clean lines, true proportions and natural light.",
-        includes: ["Exteriors and interiors", "Detail and material studies", "Edited high-resolution images", "Usage rights for web, print and press"] },
       { show: true, title: "Destination Photography", image: "Landscape with people",
         text: "Landscapes, culture and the surroundings of a place, for travel brands and stays that need people to want to visit.",
         includes: ["Landscapes and surroundings", "Local life and culture", "Edited high-resolution images", "Licensing for marketing use"] },
+      { show: true, title: "Architecture and Heritage", image: "Building or monument",
+        text: "Buildings, monuments and public spaces photographed with clean lines, true proportions and natural light.",
+        includes: ["Exteriors and interiors", "Detail and material studies", "Edited high-resolution images", "Usage rights for web, print and press"] },
       { show: false, title: "Hotels, Homestays and Interiors", image: "Room or lobby",
         text: "Rooms, spaces and the experience of staying, in stills and short reels.",
         includes: ["Rooms, common areas and exteriors", "Short vertical reels", "Images sized for booking sites", "Usage rights for marketing"] }
@@ -660,21 +659,25 @@ const tint = i => ["", " t2", " t3", " t4"][i % 4];
 const asset = p => (p ? String(p).replace(/^\/+/, "") : "");
 const CONTENT = { home: {} };
 const media = (src, label, ratio, i = 0, extra = "", seq) => !src ? ph(label, ratio, i, extra, seq) :
-  `<div class="ph has-img${tint(i)} ${extra}" ${ratio ? `style="aspect-ratio:${ratio}"` : ""} data-parallax ${seq != null ? `data-seq="${seq}"` : ""}>
+  `<div class="ph has-img${tint(i)} ${extra}" ${ratio ? `style="aspect-ratio:${ratio}"` : ""} ${/\bpar\b/.test(extra) ? "data-parallax" : ""} ${seq != null ? `data-seq="${seq}"` : ""}>
      <img class="ph-fill" src="${asset(src)}" alt="${label || ""}" loading="lazy"></div>`;
+/* Gallery photos: shown whole in their own shape, no parallax crop */
+const still = (src, label, ratio, i = 0, extra = "", seq) =>
+  `<div class="ph has-img${tint(i)} ${extra}" style="aspect-ratio:${ratio}" ${seq != null ? `data-seq="${seq}"` : ""}>
+     <img src="${asset(src)}" alt="${label || ""}" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>`;
 const ratioCache = {};
 const ratioOf = src => ratioCache[src] || (ratioCache[src] = new Promise(res => {
   const im = new Image(); im.onload = () => res(im.naturalWidth / im.naturalHeight || 1.5); im.onerror = () => res(1.5); im.src = asset(src);
 }));
 const ph = (label, ratio, i = 0, extra = "", seq) =>
-  `<div class="ph${tint(i)} ${extra}" ${ratio ? `style="aspect-ratio:${ratio}"` : ""} data-parallax ${seq != null ? `data-seq="${seq}"` : ""}>
+  `<div class="ph${tint(i)} ${extra}" ${ratio ? `style="aspect-ratio:${ratio}"` : ""} ${/\bpar\b/.test(extra) ? "data-parallax" : ""} ${seq != null ? `data-seq="${seq}"` : ""}>
      <div class="ph-fill"></div><span class="ph-label">${label}</span></div>`;
 const optional = (show, html) => {
   if (show) return html;
   return `<div class="optional-wrap" hidden>${html}</div>`;
 };
 const archiveCard = () => ({ href: "#/archive", title: SITE.archive.cardTitle, year: "Ongoing", cat: "archive",
-  catText: SITE.archive.cardText, ratio: SITE.archive.cardRatio, place: "Archive cover" });
+  catText: SITE.archive.cardText, ratio: SITE.archive.cardRatio, place: "Archive cover", cover: CONTENT.home.miscCover });
 const withArchive = list => SITE.archive.show ? [...list, archiveCard()] : list;
 const projectsIn = cat => SITE.projects.filter(p => SITE.categories.find(c => c.id === p.cat && c.show));
 
@@ -702,7 +705,7 @@ function servicesSection(){
               <p>${s.text}</p>
             </div>
             <ul class="svc-points">${s.includes.map(x => `<li>${x}</li>`).join("")}</ul>
-            ${media((CONTENT.home.servicePhotos || [])[i], s.image, null, i + 1)}
+            ${media((CONTENT.home.servicePhotos || [])[i], s.image, null, i + 1, "par")}
           </article>`).join("")}
       </div>
     </div>
@@ -731,13 +734,9 @@ async function setupGallery(){
   const r = parseRoute(), p = projectsIn().find(x => x.slug === r.arg); if (!p) return;
   const ratios = await Promise.all(p.gallery.map(ratioOf));
   if (!document.body.contains(el)) return;
-  const n = innerWidth >= 760 ? 2 : 1, cols = Array.from({ length: n }, () => ({ h: 0, html: [] }));
-  p.gallery.forEach((src, k) => {
-    const c = cols.reduce((a, b) => (b.h < a.h ? b : a));
-    c.html.push(media(src, `${p.title} ${k + 1}`, ratios[k], k, "lb-item tile-in", k + 1));
-    c.h += 1 / ratios[k];
-  });
-  el.innerHTML = cols.map(c => `<div class="gcol">${c.html.join("")}</div>`).join("");
+  // Two columns, in the order set in the dashboard. Photos more than twice as wide as tall (panoramas) run full width.
+  el.innerHTML = p.gallery.map((src, k) =>
+    still(src, `${p.title} ${k + 1}`, ratios[k], k, `lb-item tile-in${ratios[k] > 2 ? " g-full" : ""}`, k + 1)).join("");
   parallax();
 }
 
@@ -859,7 +858,7 @@ const pages = {
         <p class="studio2-more">${S.more}</p>
         <a class="btn arrow" href="#/contact">${S.button}</a>
       </div>
-      <div class="studio2-img reveal">${media(CONTENT.home.studioPhoto, S.image, "16/9", 2)}</div>
+      <div class="studio2-img reveal">${media(CONTENT.home.studioPhoto, S.image, "3/2", 2)}</div>
       <div class="studio2-stats reveal">${S.stats.map(s => `<div class="stat"><div class="num">${s.num}</div><p>${s.text}</p></div>`).join("")}</div>
     </div></section>`)}
 
@@ -871,7 +870,7 @@ const pages = {
     </section>
 
     ${optional(SITE.statement.show, `<section class="statement">
-      ${media(CONTENT.home.statementPhoto, SITE.statement.image, null, 2)}
+      ${media(CONTENT.home.statementPhoto, SITE.statement.image, null, 2, "par")}
       <div class="container" style="width:100%"><blockquote class="t-h2 reveal">${SITE.statement.text}</blockquote></div>
     </section>`)}
 
@@ -923,13 +922,8 @@ const pages = {
             <li><span>Client</span>${p.client || "Personal project"}</li>
           </ul>`;
     const titleBlock = `<h1 class="t-h1">${p.title}</h1>`;
-    const wide = p.ratio >= 1;   // landscape cover: stack image above the details
-    const top = wide
-      ? `<div class="proj-top wide">
-          <div class="proj-info-wide rise"><div>${titleBlock}</div>${fields}</div>
-          <div class="rise" style="animation-delay:.1s">${media(p.cover, "Cover image", p.ratio, i, "lb-item", 0)}</div>
-        </div>`
-      : `<div class="proj-top">
+    // One layout for every project: cover on the left, title and details on the right
+    const top = `<div class="proj-top">
           <div class="rise">${media(p.cover, "Cover image", p.ratio, i, "lb-item", 0)}</div>
           <div class="rise" style="animation-delay:.1s;position:sticky;top:100px">${titleBlock}${fields}</div>
         </div>`;
@@ -1346,10 +1340,16 @@ async function loadContent(){
     SITE.projects = projects.filter(p => p && p.title && p.slug).map(p => ({
       slug: String(p.slug).trim(), title: p.title, place: p.place || "", cat: p.category || "arch",
       year: p.year || "", client: p.client || "", featured: p.featured !== false,
-      ratio: p.coverShape === "portrait" ? 4/5 : 3/2, cover: asset(p.cover),
+      shape: p.coverShape || "landscape", cover: asset(p.cover),
       intro: p.heading || "", story: p.story || "", gallery: (p.gallery || []).filter(Boolean).map(asset)
     }));
   }
+  // Cover shape from the dashboard. "original" uses the photo's own shape.
+  const SHAPES = { landscape: 3/2, portrait: 4/5, "4x3": 4/3, square: 1, "3x4": 3/4, "2x3": 2/3 };
+  await Promise.all(SITE.projects.map(async p => {
+    if (!p.shape) return;
+    p.ratio = p.shape === "original" && p.cover ? await ratioOf(p.cover) : (SHAPES[p.shape] || 3/2);
+  }));
   if (Array.isArray(archive) && archive.some(a => a && a.image)){
     SITE.archive.items = archive.filter(a => a && a.image).map(a => ({ src: asset(a.image), cat: a.category || "landscape" }));
   }

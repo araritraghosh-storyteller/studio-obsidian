@@ -49,13 +49,18 @@ content:
         type: image
       - name: coverShape
         label: Cover shape
-        description: Match the shape of your cover photo.
+        description: Shape of the cover on the project page and in the project grid. Original keeps your photo's own shape.
         type: select
         default: landscape
         options:
           values:
-            - { value: landscape, label: Landscape }
-            - { value: portrait, label: Portrait }
+            - { value: landscape, label: "Landscape 3:2" }
+            - { value: 4x3, label: "Landscape 4:3" }
+            - { value: square, label: "Square 1:1" }
+            - { value: portrait, label: "Portrait 4:5" }
+            - { value: 3x4, label: "Portrait 3:4" }
+            - { value: 2x3, label: "Portrait 2:3" }
+            - { value: original, label: "Original shape" }
       - name: heading
         label: Big heading on the project page
         type: text
@@ -69,8 +74,8 @@ content:
         list: true
 
   - name: archive
-    label: Archive
-    description: Photos on the Archive page. Drag to reorder.
+    label: Miscellaneous
+    description: Photos on the Miscellaneous page. Drag to reorder.
     type: file
     path: archive.json
     list: true
@@ -108,9 +113,12 @@ content:
         label: Big photo behind the quote
         type: image
       - name: servicePhotos
-        label: Service photos, in order (Architecture, Destination, Stays)
+        label: Service photos, in order (Destination, Architecture, Stays)
         type: image
         list: true
       - name: portrait
         label: Your portrait (shows on About me when added)
+        type: image
+      - name: miscCover
+        label: Miscellaneous tile photo (in Selected works)
         type: image
