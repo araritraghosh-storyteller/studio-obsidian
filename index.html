@@ -151,9 +151,8 @@ img{display:block;max-width:100%}
 .ph[data-parallax] img.ph-fill{inset:auto;top:-10%;left:0;height:120%}
 .ph.has-img .ph-label{display:none}
 .marquee .mq-img{height:clamp(280px,34vw,460px);width:auto;flex:none;display:block}
-.gallery-m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);align-items:start}
-.gallery-m .g-full{grid-column:1/-1}
-@media (max-width:759px){.gallery-m{grid-template-columns:1fr}}
+.gallery-m{display:flex;flex-direction:column;gap:clamp(12px,1.6vw,24px)}
+.gallery-m .grow{display:flex;align-items:flex-start;gap:clamp(12px,1.6vw,24px)}
 .gallery-m .gcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(12px,1.6vw,24px)}
 .card-meta{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:12px}
 .card-meta h3{font-size:18px;font-weight:600;line-height:1.25;letter-spacing:-.018em}
@@ -535,6 +534,11 @@ const SITE = {
       intro: "The ruins of Vijayanagara, read in stone and black and white.",
       story: "For two centuries Hampi was the capital of the Vijayanagara Empire, one of the largest cities in the medieval world. Today its temples, markets and royal enclosures lie scattered across a landscape of granite boulders on the banks of the Tungabhadra. These photographs follow the city from the hills above it to the carved stone at its centre.",
       gallery: ["photos/hampi/hampi-01-bazaar-panorama.jpg", "photos/hampi/hampi-02-bazaar-ruins.jpg", "photos/hampi/hampi-cover-gateway.jpg", "photos/hampi/hampi-04-stone-chariot.jpg", "photos/hampi/hampi-05-boulders-mandapa.jpg", "photos/hampi/hampi-06-watchtower.jpg", "photos/hampi/hampi-07-vittala-mandapa.jpg", "photos/hampi/hampi-08-hill-temple.jpg", "photos/hampi/hampi-09-goats-on-rocks.jpg", "photos/hampi/hampi-10-arches.jpg", "photos/hampi/hampi-11-stairs.jpg", "photos/hampi/hampi-12-pillars.jpg", "photos/hampi/hampi-13-plinth.jpg"] },
+    { slug: "kodai-in-low-light", title: "Kodai in Low Light", place: "Kodaikanal, Tamil Nadu", cat: "dest", year: "2025", ratio: 3/4, featured: true,
+      cover: "photos/kodai-in-low-light/kodai-cover-headlights.jpg",
+      intro: "Fog, wet roads and the few lights that cut through them.",
+      story: "Kodaikanal sits high in the Palani Hills, where cloud can settle on the road in the middle of the day. These photographs were made on foot, in rain and fog, with very little light to work with. Headlights, a street lamp and a red umbrella do the rest.",
+      gallery: ["photos/kodai-in-low-light/kodai-01-railing-walk.jpg", "photos/kodai-in-low-light/kodai-02-motorbike-tail-light.jpg", "photos/kodai-in-low-light/kodai-03-blue-raincoat.jpg", "photos/kodai-in-low-light/kodai-04-red-umbrella-headlights.jpg", "photos/kodai-in-low-light/kodai-05-brake-lights-in-fog.jpg", "photos/kodai-in-low-light/kodai-06-street-lamp-walk.jpg", "photos/kodai-in-low-light/kodai-cover-headlights.jpg", "photos/kodai-in-low-light/kodai-08-headlights-on-wet-road.jpg", "photos/kodai-in-low-light/kodai-09-car-in-the-forest.jpg", "photos/kodai-in-low-light/kodai-10-umbrella-in-mist.jpg", "photos/kodai-in-low-light/kodai-11-stone-cross.jpg", "photos/kodai-in-low-light/kodai-12-tower-above-clouds.jpg", "photos/kodai-in-low-light/kodai-13-village-road.jpg", "photos/kodai-in-low-light/kodai-14-between-buses.jpg", "photos/kodai-in-low-light/kodai-15-scooter-rider.jpg", "photos/kodai-in-low-light/kodai-16-roadside-walk.jpg"] },
     { slug: "mountain-roads", title: "Mountain Roads", place: "[Location]", cat: "dest", year: "2025", ratio: 4/5, featured: true,
       intro: "Riders, bends and wide valleys on the road through the hills." },
     { slug: "heritage-of-the-north", title: "Heritage of the North", place: "Delhi", cat: "arch", year: "2024", ratio: 4/5, featured: true,
@@ -728,17 +732,35 @@ function aboutBlock(onAboutPage){
   return `<div class="about-split"><div class="reveal">${left}</div><div class="reveal">${right}</div></div>`;
 }
 
-/* Project gallery: your photos in the order you set in the dashboard, two columns, true shapes */
+/* Project gallery: your photos in the order you set in the dashboard, two columns, true shapes.
+   Photos go left, right, left, right. Each column closes up on its own, so portrait and landscape photos can sit side by side. */
 async function setupGallery(){
   const el = $("#galleryM"); if (!el) return;
   const r = parseRoute(), p = projectsIn().find(x => x.slug === r.arg); if (!p) return;
   const ratios = await Promise.all(p.gallery.map(ratioOf));
   if (!document.body.contains(el)) return;
-  // Two columns, in the order set in the dashboard. Photos more than twice as wide as tall (panoramas) run full width.
-  el.innerHTML = p.gallery.map((src, k) =>
-    still(src, `${p.title} ${k + 1}`, ratios[k], k, `lb-item tile-in${ratios[k] > 2 ? " g-full" : ""}`, k + 1)).join("");
+  // Photos more than twice as wide as tall (panoramas) run full width and start a fresh pair of columns below.
+  const draw = () => {
+    const n = el._cols = innerWidth >= 760 ? 2 : 1;
+    let html = "", cols = null, c = 0;
+    const flush = () => { if (cols) html += `<div class="grow">${cols.map(x => `<div class="gcol">${x.join("")}</div>`).join("")}</div>`; cols = null; };
+    p.gallery.forEach((src, k) => {
+      const tile = still(src, `${p.title} ${k + 1}`, ratios[k], k, "lb-item tile-in", k + 1);
+      if (ratios[k] > 2){ flush(); html += tile; return; }
+      if (!cols){ cols = Array.from({ length: n }, () => []); c = 0; }
+      cols[c++ % n].push(tile);
+    });
+    flush();
+    el.innerHTML = html;
+  };
+  el._draw = draw;
+  draw();
   parallax();
 }
+addEventListener("resize", () => {
+  const g = $("#galleryM");
+  if (g && g._draw && g._cols !== (innerWidth >= 760 ? 2 : 1)) g._draw();
+});
 
 /* Archive: three-column masonry that loads more photos as you scroll */
 function setupArchive(){

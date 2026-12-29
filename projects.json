@@ -28,6 +28,37 @@
     ]
   },
   {
+    "title": "Kodai in Low Light",
+    "slug": "kodai-in-low-light",
+    "category": "dest",
+    "place": "Kodaikanal, Tamil Nadu",
+    "year": "2025",
+    "client": "Personal project",
+    "featured": true,
+    "cover": "/photos/kodai-in-low-light/kodai-cover-headlights.jpg",
+    "coverShape": "3x4",
+    "heading": "Fog, wet roads and the few lights that cut through them.",
+    "story": "Kodaikanal sits high in the Palani Hills, where cloud can settle on the road in the middle of the day. These photographs were made on foot, in rain and fog, with very little light to work with. Headlights, a street lamp and a red umbrella do the rest.",
+    "gallery": [
+      "/photos/kodai-in-low-light/kodai-01-railing-walk.jpg",
+      "/photos/kodai-in-low-light/kodai-02-motorbike-tail-light.jpg",
+      "/photos/kodai-in-low-light/kodai-03-blue-raincoat.jpg",
+      "/photos/kodai-in-low-light/kodai-04-red-umbrella-headlights.jpg",
+      "/photos/kodai-in-low-light/kodai-05-brake-lights-in-fog.jpg",
+      "/photos/kodai-in-low-light/kodai-06-street-lamp-walk.jpg",
+      "/photos/kodai-in-low-light/kodai-cover-headlights.jpg",
+      "/photos/kodai-in-low-light/kodai-08-headlights-on-wet-road.jpg",
+      "/photos/kodai-in-low-light/kodai-09-car-in-the-forest.jpg",
+      "/photos/kodai-in-low-light/kodai-10-umbrella-in-mist.jpg",
+      "/photos/kodai-in-low-light/kodai-11-stone-cross.jpg",
+      "/photos/kodai-in-low-light/kodai-12-tower-above-clouds.jpg",
+      "/photos/kodai-in-low-light/kodai-13-village-road.jpg",
+      "/photos/kodai-in-low-light/kodai-14-between-buses.jpg",
+      "/photos/kodai-in-low-light/kodai-15-scooter-rider.jpg",
+      "/photos/kodai-in-low-light/kodai-16-roadside-walk.jpg"
+    ]
+  },
+  {
     "title": "Mountain Roads",
     "slug": "mountain-roads",
     "category": "dest",
